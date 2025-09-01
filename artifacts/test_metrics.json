@@ -1,0 +1,8 @@
+{
+  "Best_Model": "Ridge",
+  "Test_MAE": 87.10052873295108,
+  "Test_RMSE": 114.26422696738445,
+  "Test_R2": -1.2862047360783144,
+  "Train_Size": 873,
+  "Test_Size": 219
+}

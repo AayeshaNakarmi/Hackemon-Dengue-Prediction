@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dengue Cases Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-input {
+            margin-bottom: 1rem;
+        }
+
+        .file-input input {
+            padding: 0.5rem;
+            border: 2px dashed #e2e8f0;
+            background: #f7fafc;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 1rem;
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+        }
+
+        .result h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .prediction-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .weather-info {
+            display: none;
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .weather-item {
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        .weather-item strong {
+            display: block;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .weather-item span {
+            font-size: 1.1rem;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .error {
+            display: none;
+            background: #fed7d7;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #e53e3e;
+            margin-top: 1rem;
+        }
+
+        .info-section {
+            background: #ebf8ff;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            border-left: 4px solid #3182ce;
+        }
+
+        .info-section h4 {
+            color: #2c5282;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-section p {
+            color: #2a69ac;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .district-info {
+            display: none;
+            background: #f0fff4;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid #38a169;
+        }
+
+        .district-info h4 {
+            color: #2f855a;
+            margin-bottom: 0.5rem;
+        }
+
+        .district-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .district-details span {
+            color: #2f855a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦟 Dengue Predictor</h1>
+            <p class="subtitle">Real-time dengue cases prediction using ML & weather data</p>
+        </div>
+
+        <form id="predictionForm">
+            <!-- <div class="form-group file-input">
+                <label for="csvFile">Upload Districts CSV File:</label>
+                <input type="file" id="csvFile" accept=".csv" required>
+                <small style="color: #718096; font-size: 0.8rem;">CSV should have columns: District, Latitude, Longitude</small>
+            </div> -->
+
+            <div class="form-group">
+                <label for="district">Select District:</label>
+                <select id="district" required disabled>
+                    <option value="">First upload CSV file...</option>
+                </select>
+            </div>
+
+            <!-- <div class="form-group">
+                <label for="apiKey">Visual Crossing API Key:</label>
+                <input type="password" id="apiKey" placeholder="Enter your Visual Crossing API key" required>
+            </div> -->
+
+            <button type="submit" class="btn" id="predictBtn" disabled>
+                🔮 Predict Dengue Cases
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing CSV and fetching weather data...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="district-info" id="districtInfo">
+            <h4>📍 Selected District Info:</h4>
+            <div class="district-details" id="districtDetails"></div>
+        </div>
+
+        <div class="weather-info" id="weatherInfo">
+            <h4>📊 Current Weather Data Used:</h4>
+            <div class="weather-grid" id="weatherGrid"></div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>Predicted Dengue Cases</h3>
+            <div class="prediction-value" id="predictionValue">0</div>
+            <p>cases expected for current week in <span id="selectedDistrict"></span></p>
+        </div>
+    </div>
+
+    <script>
+        let districtData = {};
+
+        async function getApiKey() {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/key");
+                const data = await response.json();
+                return data.apiKey;
+            } catch (error) {
+                showError("Failed to get API key from server");
+                return null;
+            }
+        }
+
+
+        // Parse CSV content
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            // const headers = lines[0].split('\t').map(h => h.trim()); // tab-separated
+            const headers = lines[0].split(',').map(h => h.trim());
+            
+
+
+            const data = [];
+            for (let i = 1; i < lines.length; i++) {
+                // const values = lines[i].split('\t').map(v => v.trim());
+                const values = lines[i].split(',').map(v => v.trim());
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index];
+                });
+                data.push(row);
+            }
+            return data;
+        }
+
+        // Process uploaded CSV file
+        function processCSVFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const csvData = parseCSV(e.target.result);
+
+                        if (csvData.length === 0) throw new Error('CSV file is empty');
+
+                        // Map district name to its info
+                        districtData = {};
+                        csvData.forEach(row => {
+                            const districtName = row['District'];
+                            const lat = parseFloat(row['Latitude']);
+                            const lng = parseFloat(row['Longitude']); // note: your CSV has typo Longitutde
+                            if (districtName && !isNaN(lat) && !isNaN(lng)) {
+                                districtData[districtName] = {
+                                    latitude: lat,
+                                    longitude: lng,
+                                    coordinates: `${lat},${lng}`,
+                                    Province: row['Province'],
+                                    Headquarter: row['Headquarter'],
+                                    Area: row['Area (km²)'],
+                                    Website: row['Offical Website'],
+                                    NepaliName: row['District Name in  Nepali']
+                                };
+                            }
+                        });
+
+                        if (Object.keys(districtData).length === 0) throw new Error('No valid district data found in CSV');
+
+                        resolve(districtData);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                reader.onerror = () => reject(new Error('Failed to read CSV file'));
+                reader.readAsText(file);
+            });
+        }
+
+        // Populate district dropdown
+        function populateDistrictDropdown(data) {
+            const districtSelect = document.getElementById('district');
+            districtSelect.innerHTML = '<option value="">Choose a district...</option>';
+
+            Object.keys(data).sort().forEach(districtName => {
+                const option = document.createElement('option');
+                option.value = districtName;
+                option.textContent = districtName;
+                districtSelect.appendChild(option);
+            });
+
+            districtSelect.disabled = false;
+            document.getElementById('predictBtn').disabled = false;
+        }
+
+        // Display district information
+        function displayDistrictInfo(districtName) {
+            const district = districtData[districtName];
+            if (!district) return;
+
+            const detailsDiv = document.getElementById('districtDetails');
+            detailsDiv.innerHTML = `
+                <div><strong>Latitude:</strong> <span>${district.latitude}</span></div>
+                <div><strong>Longitude:</strong> <span>${district.longitude}</span></div>
+                ${district.Province ? `<div><strong>Province:</strong> <span>${district.Province}</span></div>` : ''}
+                ${district.Headquarter ? `<div><strong>Headquarter:</strong> <span>${district.Headquarter}</span></div>` : ''}
+                ${district.Area ? `<div><strong>Area:</strong> <span>${district.Area} km²</span></div>` : ''}
+                ${district.Website ? `<div><strong>Website:</strong> <a href="${district.Website}" target="_blank">${district.Website}</a></div>` : ''}
+                ${district.NepaliName ? `<div><strong>Nepali Name:</strong> <span>${district.NepaliName}</span></div>` : ''}
+            `;
+
+            document.getElementById('districtInfo').style.display = 'block';
+        }
+
+
+        // Mock model prediction function
+        function mockModelPredict(weatherData, district) {
+            const baseRiskFactors = {
+                'temperature_factor': weatherData.temp > 28 ? 1.3 : weatherData.temp < 20 ? 0.7 : 1.0,
+                'humidity_factor': weatherData.humidity > 75 ? 1.2 : 0.9,
+                'precipitation_factor': weatherData.precip > 10 ? 1.4 : weatherData.precip > 5 ? 1.1 : 0.8,
+                'wind_factor': weatherData.windspeed > 15 ? 0.9 : 1.0
+            };
+
+            // Base prediction based on weather conditions
+            let prediction = 15; // baseline cases
+            
+            Object.values(baseRiskFactors).forEach(factor => {
+                prediction *= factor;
+            });
+
+            // Seasonal adjustment
+            const month = new Date().getMonth() + 1;
+            if (month >= 6 && month <= 9) prediction *= 1.5; // Monsoon season
+            if (month >= 11 || month <= 2) prediction *= 0.6; // Winter season
+
+            // Add some randomness to simulate model uncertainty
+            prediction *= (0.8 + Math.random() * 0.4);
+
+            return Math.max(0, Math.round(prediction));
+        }
+
+        async function fetchWeatherData(district, apiKey) {
+            const API_BASE = 'https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline';
+            
+            const districtInfo = districtData[district];
+            if (!districtInfo) {
+                throw new Error(`District ${district} not found in CSV data`);
+            }
+
+            const coords = districtInfo.coordinates;
+            const today = new Date().toISOString().split('T')[0];
+            
+            const url = `${API_BASE}/${coords}/${today}?key=${apiKey}&include=current&elements=temp,humidity,precip,windspeed,pressure,visibility,conditions`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('Invalid API key. Please check your Visual Crossing API key.');
+                    }
+                    throw new Error(`Weather API error: ${response.status} ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                const current = data.currentConditions;
+                
+                return {
+                    temp: current.temp,
+                    humidity: current.humidity,
+                    precip: current.precip || 0,
+                    windspeed: current.windspeed,
+                    pressure: current.pressure,
+                    visibility: current.visibility,
+                    conditions: current.conditions,
+                    datetime: current.datetime
+                };
+            } catch (error) {
+                throw new Error(`Failed to fetch weather data: ${error.message}`);
+            }
+        }
+
+        function displayWeatherInfo(weatherData) {
+            const weatherGrid = document.getElementById('weatherGrid');
+            weatherGrid.innerHTML = `
+                <div class="weather-item">
+                    <strong>Temperature</strong>
+                    <span>${weatherData.temp}°C</span>
+                </div>
+                <div class="weather-item">
+                    <strong>Humidity</strong>
+                    <span>${weatherData.humidity}%</span>
+                </div>
+                <div class="weather-item">
+                    <strong>Precipitation</strong>
+                    <span>${weatherData.precip}mm</span>
+                </div>
+                <div class="weather-item">
+                    <strong>Wind Speed</strong>
+                    <span>${weatherData.windspeed}km/h</span>
+                </div>
+                <div class="weather-item">
+                    <strong>Pressure</strong>
+                    <span>${weatherData.pressure}mb</span>
+                </div>
+                <div class="weather-item">
+                    <strong>Visibility</strong>
+                    <span>${weatherData.visibility}km</span>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideAll() {
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('weatherInfo').style.display = 'none';
+            document.getElementById('districtInfo').style.display = 'none';
+        }
+
+        // CSV file upload handler
+        // document.getElementById('csvFile').addEventListener('change', async (e) => {
+        //     const file = e.target.files[0];
+        //     if (!file) return;
+
+        //     hideAll();
+        //     document.getElementById('loading').style.display = 'block';
+
+        //     try {
+        //         const data = await processCSVFile(file);
+        //         populateDistrictDropdown(data);
+        //         showError(''); // Clear any previous errors
+        //         document.getElementById('error').style.display = 'none';
+        //     } catch (error) {
+        //         showError(`CSV processing error: ${error.message}`);
+        //         document.getElementById('district').disabled = true;
+        //         document.getElementById('predictBtn').disabled = true;
+        //     } finally {
+        //         document.getElementById('loading').style.display = 'none';
+        //     }
+        // });
+        function populateDistrictDropdown(data) {
+            const districtSelect = document.getElementById('district');
+            districtSelect.innerHTML = '<option value="">Choose a district...</option>';
+            Object.keys(data).sort().forEach(district => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                districtSelect.appendChild(option);
+            });
+            districtSelect.disabled = false;
+            document.getElementById('predictBtn').disabled = false;
+        }
+
+
+        async function loadDistrictCSV() {
+            try {
+                const response = await fetch('nepal-district-lat-long-dataset.csv'); // path to your CSV in project
+                if (!response.ok) throw new Error('Failed to load CSV');
+                const csvText = await response.text();
+                const csvData = parseCSV(csvText);
+
+                districtData = {};
+                csvData.forEach(row => {
+                    const districtName = row['District'];
+                    const lat = parseFloat(row['Latitude']);
+                    const lng = parseFloat(row['Longitude']);
+                    if (districtName && !isNaN(lat) && !isNaN(lng)) {
+                        districtData[districtName] = {
+                            latitude: lat,
+                            longitude: lng,
+                            coordinates: `${lat},${lng}`,
+                            Province: row['Province'],
+                            Headquarter: row['Headquarter'],
+                            Area: row['Area (km²)'],
+                            Website: row['Offical Website'],
+                            NepaliName: row['District Name in  Nepali']
+                        };
+                    }
+                });
+
+                populateDistrictDropdown(districtData);
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            loadDistrictCSV();
+    });
+
+
+        // District selection handler
+        document.getElementById('district').addEventListener('change', (e) => {
+            const selectedDistrict = e.target.value;
+            if (selectedDistrict && districtData[selectedDistrict]) {
+                displayDistrictInfo(selectedDistrict);
+            } else {
+                document.getElementById('districtInfo').style.display = 'none';
+            }
+        });
+
+        // Form submission handler
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const district = document.getElementById('district').value;
+            const predictBtn = document.getElementById('predictBtn');
+            const loading = document.getElementById('loading');
+
+            hideAll();
+            predictBtn.disabled = true;
+            loading.style.display = 'block';
+
+            const apiKey = await getApiKey(); // fetch from backend
+            if (!apiKey) {
+                predictBtn.disabled = false;
+                loading.style.display = 'none';
+                return;
+            }
+
+            try {
+                const weatherData = await fetchWeatherData(district, apiKey);
+                const prediction = mockModelPredict(weatherData, district);
+                
+                displayDistrictInfo(district);
+                displayWeatherInfo(weatherData);
+                document.getElementById('weatherInfo').style.display = 'block';
+                
+                document.getElementById('predictionValue').textContent = prediction;
+                document.getElementById('selectedDistrict').textContent = district;
+                document.getElementById('result').style.display = 'block';
+                
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                predictBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+
+        // Auto-focus CSV file input on load
+        window.addEventListener('load', () => {
+            document.getElementById('csvFile').focus();
+        });
+    </script>
+</body>
+</html>
